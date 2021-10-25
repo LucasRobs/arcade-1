@@ -1,121 +1,198 @@
 import java.util.Scanner;
 
-class Pessoa {
-    String nome;
-    int idade;
+class Person {
+    public String name;
+    public int age;
 
-    public Pessoa(String nome, int idade){ //nao eh metodo, eh invocado automaticaticamente na criacao
-        this.nome = nome;
-        this.idade = idade;
+    public Person(String name, int age){
+        this.name = name;
+        this.age = age;
     }
 
     public String toString(){
-        return "[" + this.nome + ":" + this.idade + "]";
+        return "[" + this.name + ":" + this.age + "]";
     }
 }
 
-class Motoca {
-	Pessoa pessoa; //agregacao
-    int potencia;
-    int tempo;
-
-	public Motoca(int potencia){
-        this.potencia = potencia;
-        this.tempo = 0;
-	}
+class Motorcycle {
+    public Person person; //agregacao
+    public int power;
+    public int time;
+    //Inicia o atributo power, time com zero e person com null
+    public Motorcycle(int power){
+        this.power = power;
+        this.time = 0;
+    }
+    //Comprar mais tempo
+    public void buy(int time){
+        this.time += time;
+    }
     
-    void comprar(int tempo){
-        this.tempo += tempo;
+    //Se estiver vazio, coloca a pessoa na moto e retorna true
+    public boolean in(Person person) {
+        if(this.person == null){
+            this.person = person;
+            return true;
+        }
+        System.out.println("fail: moto ocupada");
+        return false;
     }
-	
-	boolean embarcar(Pessoa pessoa) {
-		if(this.pessoa == null){
-			this.pessoa = pessoa;
-			return true;
-		}
-		System.out.println("fail: moto ocupada");
-		return false;
-	}
-	
-	Pessoa desembarcar() {
-		if(this.pessoa != null){
-			Pessoa pessoa = this.pessoa;
-			this.pessoa = null;
-			return pessoa;
-		}else{
-			System.out.println("fail: moto vazia");
-			return null;
-		}
-	}
+    //Se houver uma person, retira e retorna
+    //Se não, retorna null
+    public Person out() {
+        if(this.person != null){
+            Person person = this.person;
+            this.person = null;
+            return person;
+        }else{
+            System.out.println("fail: moto vazia");
+            return null;
+        }
+    }
 
-	void dirigir(int tempo){
-		if(this.pessoa == null)
-			System.out.println("fail: moto vazia");
-		else if(this.pessoa.idade > 10)
-			System.out.println("fail: muito grande para andar de moto");
-        else if(this.tempo == 0)
-			System.out.println("fail: tempo zerado");
-        else if(this.tempo < tempo){
-            System.out.println("fail: andou " + this.tempo + " min e acabou o tempo");
-            this.tempo = 0;
+    public void drive(int time){
+        if(this.person == null)
+            System.out.println("fail: moto vazia");
+        else if(this.person.age > 10)
+            System.out.println("fail: muito grande para andar de moto");
+        else if(this.time == 0)
+            System.out.println("fail: time zerado");
+        else if(this.time < time){
+            System.out.println("fail: andou " + this.time + " min e acabou o time");
+            this.time = 0;
         }else
-            this.tempo -= tempo;
+            this.time -= time;
     }
 
-	void buzinar(){
-        if(this.pessoa == null){
+    //buzinar
+    public void honk(){
+        if(this.person == null){
             System.out.println("fail: moto vazia");
             return;
         }
-		String saida = "";
-		for(int i = 0; i < this.potencia; i++)
-			saida += "e";
-		System.out.println("P" + saida + "m");
+        String saida = "";
+        for(int i = 0; i < this.power; i++)
+            saida += "e";
+        System.out.println("P" + saida + "m");
     }
     
     public String toString(){
-        return "potencia: " + this.potencia + ", minutos: " + this.tempo + ", pessoa: " + this.pessoa;
+        return "power: " + this.power + ", minutos: " + this.time + ", person: " + this.person;
+    }
+}
+//!KEEP
+
+class Solver{
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Motorcycle motoca  = new Motorcycle(1);
+        while(true) {
+            String line = scanner.nextLine();
+            String ui[] = line.split(" "); //ui user input eh um vetor de strings
+            System.out.println("$" + line);
+            if(ui[0].equals("end")) {
+                break;
+            }else if(ui[0].equals("init")) { //power
+                Person person = motoca.person;
+                motoca = new Motorcycle(Integer.parseInt(ui[1]));
+                motoca.in(person);
+            }else if(ui[0].equals("in")) { //in name age
+                int age = Integer.parseInt(ui[2]);
+                Person person = new Person(ui[1], age);
+                motoca.in(person);
+            }else if(ui[0].equals("out")) {
+                motoca.out();
+            }else if(ui[0].equals("show")) {
+                System.out.println(motoca);
+            }else if(ui[0].equals("drive")) {
+                motoca.drive(Integer.parseInt(ui[1]));
+            }else if(ui[0].equals("buy")) {
+                motoca.buy(Integer.parseInt(ui[1]));
+            }else if(ui[0].equals("honk")) {
+                motoca.honk();
+            }else {
+                System.out.println("Comando invalido");
+            }
+        }
+        scanner.close();
     }
 }
 
-public class Solver{
-	public static void main(String[] args) {
-		Scanner scanner = new Scanner(System.in);
-		Motoca motoca  = new Motoca(1);
-		while(true) {
-			String line = scanner.nextLine();
-            String ui[] = line.split(" "); //ui user input eh um vetor de strings
-            System.out.println("$" + line);
-			if(ui[0].equals("end")) {
-				break;
-			}else if(ui[0].equals("init")) { //potencia
-				Pessoa pessoa = motoca.pessoa;
-				motoca = new Motoca(Integer.parseInt(ui[1]));
-				motoca.embarcar(pessoa);
-			}else if(ui[0].equals("in")) { //in nome idade
-				int idade = Integer.parseInt(ui[2]);
-				Pessoa pessoa = new Pessoa(ui[1], idade);
-				motoca.embarcar(pessoa);
-			}else if(ui[0].equals("out")) {
-				motoca.desembarcar();
-			}else if(ui[0].equals("show")) {
-				System.out.println(motoca);
-			}else if(ui[0].equals("drive")) {
-				motoca.dirigir(Integer.parseInt(ui[1]));
-			}else if(ui[0].equals("buy")) {
-				motoca.comprar(Integer.parseInt(ui[1]));
-			}else if(ui[0].equals("buzinar")) {
-				motoca.buzinar();
-			}else {
-				System.out.println("Comando invalido");
-			}
-		}
-		scanner.close();
-	}
+class Manual{
+    public static void main(String[] args) {
+        //case subindo e buzinando
+        Motorcycle moto = new Motorcycle(1);
+        System.out.println(moto);
+        //power: 1, minutos: 0, person: null
+        moto.honk();
+        //fail: moto vazia
+        moto.in(new Person("marcos", 4));
+        System.out.println(moto);
+        //power: 1, minutos: 0, person: [marcos:4]
+        moto.honk();
+        //Pem
+        moto.in(new Person("marisa", 2));
+        //fail: moto ocupada
+        System.out.println(moto);
+        //power: 1, minutos: 0, person: [marcos:4]
+
+        //case subindo e buzinando
+        moto = new Motorcycle(5);
+        System.out.println(moto);
+        //power: 5, minutos: 0, person: null
+        moto.in(new Person("marcos", 4));
+        System.out.println(moto);
+        //power: 5, minutos: 0, person: [marcos:4]
+        moto.honk();
+        //Peeeeem
+
+        //case subindo e trocando
+        moto = new Motorcycle(7);
+        moto.in(new Person("heitor", 6));
+        System.out.println(moto);
+        //power: 7, minutos: 0, person: [heitor:6]
+        Person heitor = moto.out();
+        System.out.println(heitor);
+        //[heitor:6]
+        moto.out();
+        //fail: moto vazia
+        moto.in(new Person("suzana", 8));
+        System.out.println(moto);
+        //power: 7, minutos: 0, person: [suzana:8]
+
+        //case passeando
+        moto = new Motorcycle(7);
+        moto.in(new Person("suzana", 8));
+        moto.drive(10);
+        //fail: time zerado
+        moto.buy(40);
+        System.out.println(moto);
+        //power: 7, minutos: 40, person: [suzana:8]
+        moto.drive(20);
+        System.out.println(moto);
+        //power: 7, minutos: 20, person: [suzana:8]
+
+        //case nem grande nem pequeno
+        moto = new Motorcycle(7);
+        moto.buy(20);
+        moto.in(new Person("andreina", 23));
+        moto.drive(15);
+        //fail: muito grande para andar de moto
+        System.out.println(moto);
+        //power: 7, minutos: 20, person: [andreina:23]
+
+        //case acabou o time
+        moto = new Motorcycle(7);
+        moto.buy(20);
+        moto.in(new Person("andreina", 6));
+        moto.drive(15);
+        System.out.println(moto);
+        //power: 7, minutos: 5, person: [andreina:6]
+        moto.drive(10);
+        //fail: andou 5 min e acabou o time
+    }
 }
-
-
-
+//!OFF
 
 
 

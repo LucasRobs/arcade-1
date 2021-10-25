@@ -1,13 +1,13 @@
-# Mestre dos Vetores
-![](figura.jpg)
-
+# Mestre dos Vetores (manipulação arraylist)
 
 <!--TOC_BEGIN-->
 - [Requisitos](#requisitos)
 - [Shell](#shell)
-- [Respostas](#respostas)
-
+- [Dica](#dica)
+- [Esqueleto](#esqueleto)
 <!--TOC_END-->
+
+![](figura.jpg)
 
 O objetivo da atividade é treinar estrutura de dados.
 
@@ -76,7 +76,7 @@ $show
 [ 4 5 6 8 1 2 2 9 2 2 2 8 9 0 1 4 3 3 2 1 ]
 
 #__case find_elemento
-# o comando "$find V [V ...]" retorna o índice da primeira ocorrência dos valores procurado ou -1 se ele não existir.
+# O comando "$find V [V ...]" retorna o índice da primeira ocorrência dos valores procurado ou -1 se ele não existir.
 $find 7
 [ -1 ]
 $find 6 8 9
@@ -114,7 +114,8 @@ $end
 
 ```bash
 #__case remover_por_indice
-# o comando "$rmi ind" remove o elemento dado o índice. Se o índice não existir, informe a falha.
+# o comando "$rmi ind" remove o elemento dado o índice. 
+# Se o índice não existir, informe a falha.
 $add 4 5 6 8 1 2 2 9
 $rmi 0
 $show
@@ -139,7 +140,7 @@ $end
 
 ```bash
 #__case remove_all
-# o comando "$rma V" remove todos os elemento que contém esse valor. Observe que você deve caminhar pela estrutura UMA ÚNICA VEZ removendo os elementos. NÃO utilize find + remover por índice.
+# o comando "$rma V" remove todos os elemento que contém esse valor. 
 $add 2 2 2 2
 $rma 2
 $show
@@ -158,9 +159,58 @@ $end
 ```
 
 ***
+## Dica
+- **boolean add(Object element)**: Adiciona o elemento especificado no final da lista.
+- **void add(int index, Object element)**: Insere o elemento especificado na posição indicada da lista.
+- **void clear()**: Remove todos os elementos da lista.
+- **boolean contains(Object element)**: Retorna verdadeiro se a lista contém o elemento especificado e falso caso contrário.
+- **Object get(int index)**: Retorna o i-ésimo elemento da lista.
+- **int indexOf(Object element)**: Retorna a posição da primeira ocorrência do elemento especificado na lista.
+- **boolean isEmpty()**: Retorna verdadeiro se a lista estiver vazia e falso caso contrário.
+- **int lastIndexOf(Object element)**: Retorna a posição da última ocorrência do elemento especificado na lista.
+- **Object remove(int index)**: Remove o i-ésimo elemento da lista.
+- **Object set(int index, Object element)**: Substitui o i-ésimo elemento da lista pelo elemento especificado.
+- int size(): Retorna o número de elementos da lista.
+***
 
-## Respostas
+## Esqueleto
+<!--FILTER Solver.java java-->
+```java
+public class Solver{	
+    
+    public static void main(String[] args) {
+        ArrayList<Integer> vet = new ArrayList<Integer>();
+        Scanner scan = new Scanner(System.in);
 
-- [C++](solver.cpp)
-- [Java](Solver.java)
+        while(true) {
+            String line = scan.nextLine();
+            System.out.println("$" + line);
+            String ui[] = line.split(" ");
+            String cmd = ui[0];
 
+            if(line.equals("end")) {
+                break;
+            } else if(cmd.equals("show")) {
+                System.out.print("[ ");
+                for(Integer value : vet)
+                    System.out.print(value + " ");
+                System.out.print("]\n");
+            } else if(cmd.equals("rshow")) {
+            } else if(cmd.equals("add")) {
+                for(int i = 1; i < ui.length; i++)
+                    vet.add(Integer.parseInt(ui[i]));
+            } else if(cmd.equals("find")) {
+            } else if(cmd.equals("get")) {
+            } else if(cmd.equals("set")) {
+            } else if(cmd.equals("ins")) {
+            } else if(cmd.equals("rmi")) {
+            } else if(cmd.equals("rma")) {
+            } else {
+                System.out.print("fail: command not found\n");
+            }
+        }
+        scan.close();
+    }
+}
+```
+<!--FILTER_END-->

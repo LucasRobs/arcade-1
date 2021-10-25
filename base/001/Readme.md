@@ -1,15 +1,15 @@
-# Calculadora com bateria
+# Calculadora com bateria (solver, manual, diagrama)
 
 ![](figura.jpg)
 
 <!--TOC_BEGIN-->
 - [Requisitos](#requisitos)
 - [Shell](#shell)
-- [Raio X](#raio-x)
+- [Diagrama](#diagrama)
 - [Ajuda](#ajuda)
-- [Respostas](#respostas)
-
+- [Esqueleto](#esqueleto)
 <!--TOC_END-->
+
 
 O objetivo dessa atividade é implementar uma calculadora a bateria. Se há bateria, ela executa operações de soma, multiplicação e divisão. É possível também mostrar a quantidade de bateria e recarregar a calculadora. Ela avisa quando está sem bateria e se há tentativa de divisão por 0.
 
@@ -21,15 +21,14 @@ O objetivo dessa atividade é implementar uma calculadora a bateria. Se há bate
 - Recarregar a bateria.
 - Realizar operações matemáticas de soma e divisão.
 - Se o usuário tentar realizar operações e a bateria estiver vazia, deverá ser mostrada uma notificação sobre falta de bateria.
-- Se o resultado da divisão for zero, deve ser notificado o erro.
-
+- Se for tentada divisão por zero, deve ser notificado o erro.
 
 ***
 ## Shell
 
 ```bash
 #__case iniciar mostrar e recarregar
-# O comando "$init M" inicia uma calculadora com carga inicial 0 e bateria máxima M.
+# O comando "$init M" inicia uma calculadora passando por parâmetro a bateria máxima.
 # O comando "$show" mostra o valor da última operação bem sucedida no display e o estado da bateria
 # O comando "$charge V" recarrega a bateria de V
 $init 5
@@ -51,12 +50,10 @@ display = 0.00, battery = 2
 $charge 3
 $show
 display = 0.00, battery = 4
-$end
-```
-
+$end	
+```	
 ```bash
 #__case somando
-# O comando "$sum V1 V2" soma e mostra o resultado da soma. Para isso ele precisa gastar uma unidade de bateria. Caso não exista bateria suficiente informe.
 $init 2
 $charge 2
 $sum 4 3
@@ -75,10 +72,8 @@ $show
 display = -6.00, battery = 0
 $end
 ```
-
 ```bash
 #__case dividindo
-# O comando "$div A B" consome uma unidade de bateria e apresenta o resultado da divisão inteira entre os números inteiros A e B. Se B for 0 ou não houver bateria, informe os erros. Tentar dividir por 0 consome uma unidade de bateria.
 $init 3
 $charge 3
 $div 6 3
@@ -95,26 +90,10 @@ $end
 ```
 
 ***
-## Raio X
+## Diagrama
+![](diagrama.png)
 
-```java
-class Calculadora  
-+ battery: int
-+ maxBattery: int
-+ display: float
---
-+ charge(value: int): void
-+ useBattery(): void
-+ sum(a: int, b: int): string
-+ div(a: int, b: int): string
-+ show(): void
---
-+ constructor(batteryMax)
-+ getBattery()
-```
-
-***    
-
+***
 ## Ajuda
 
 Você pode formatar floats com duas casas decimais em java usando essa classe
@@ -131,8 +110,54 @@ class Decimals {
 }
 ```
 
-## Respostas
+***
+## Esqueleto
+<!--FILTER Solver.java java-->
+```java
+class Calculator {
+    public int batteryMax;
+    public int battery;
+    public float display;
+    //Inicia os atributos, battery e display começam com o zero.
+    public Calculator(int batteryMax);
+    //Aumenta a bateria, porém não além do máximo.
+    public void chargeBattery(int value); 
+    //Tenta gastar uma unidade da bateria e emite um erro se não conseguir.
+    public boolean useBattery(); 
+    //Se conseguir gastar bateria, armazene a soma no atributo display.
+    public void sum(int a, int b); 
+    //Se conseguir gastar bateria e não for divisão por 0.
+    public void division(int num, int den);
+    //Retorna o conteúdo do display com duas casas decimais.
+    public String toString(); 
+}
+class Solver{
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Calculator calc = new Calculator(0);
+        while(true){
+            String line = scanner.nextLine();
+            System.out.println("$" + line);
+            String ui[] = line.split(" ");
+            if(line.equals("end")) {
+                break;
+            } else if(ui[0].equals("init")) { //batteryMax
+                calc = new Calculator(Integer.parseInt(ui[1]));
+            } else if(ui[0].equals("show")) {
+                System.out.println(calc);
+            } else if(ui[0].equals("charge")) {
+                calc.chargeBattery(Integer.parseInt(ui[1]));
+            } else if(ui[0].equals("sum")) {//value value
+                calc.sum(Integer.parseInt(ui[1]), Integer.parseInt(ui[2]));
+            } else if(ui[0].equals("div")) {//value value
+                calc.division(Integer.parseInt(ui[1]), Integer.parseInt(ui[2]));
+            } else {
+                System.out.println("fail: comando invalido");
+            }
+        }
+        scanner.close();
+    }
+}
+```
+<!--FILTER_END-->
 
-- Respostas
-    - [C++](solver.cpp)
-    - [Java](Controller.java)

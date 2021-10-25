@@ -1,19 +1,19 @@
-# Sala de Cinema
-![](figura.jpg)
-
+# Sala de Cinema (vetor de nulos)
 <!--TOC_BEGIN-->
 - [Requisitos](#requisitos)
-- [Raio X](#raio-x)
 - [Shell](#shell)
-
+- [Diagrama](#diagrama)
+- [Esqueleto](#esqueleto)
 <!--TOC_END-->
+![](figura.jpg)
 
 O objetivo dessa atividade é implementar o sistema de alocação de uma única sala de cinema. Se existem cadeiras livres, os clientes podem reservá-las. Também podem desistir da reserva. O sistema deve mostrar quem está sentado em cada cadeira.
 
 Nessa atividade, você deverá criar:
-- Uma classe que representa o cliente.
-- Uma classe que representa a sala de cinema e guarda os clientes.
-- Uma classe que controle o fluxo de entrada e saída e processe as chamadas.
+
+1. Uma classe que representa o cliente.
+2. Uma classe que representa a sala de cinema e guarda os clientes.
+3. Uma classe que controle o fluxo de entrada e saída e processe as chamadas.
 
 ## Requisitos
 Seu sistema deverá:
@@ -32,22 +32,6 @@ Seu sistema deverá:
     - Cancele reserva passando o id do cliente.
 
 ***
-## Raio X
-
-```java
-class Cliente
-+ id: string
-+ fone: string
-
-class Cinema 
-+ cadeiras:Cliente[]
---
-+ reservar(id, fone, indice): bool    //reservar
-+ cancelar(id): bool   //cancelar
---
-+ Cinema(lotacao)
-```
-
 
 ## Shell
 
@@ -70,9 +54,9 @@ $reservar joao 3131 3
 $show
 [ davi:3232 - - joao:3131 ]
 $reservar rute 3030 0
-failure: cadeira ja esta ocupada
+fail: cadeira ja esta ocupada
 $reservar davi 3234 2
-failure: cliente ja esta no cinema
+fail: cliente ja esta no cinema
 
 #__case cancelamentos
 
@@ -80,13 +64,93 @@ $cancelar davi
 $show
 [ - - - joao:3131 ]
 $cancelar rita
-failure: cliente nao esta no cinema
+fail: cliente nao esta no cinema
 $show
 [ - - - joao:3131 ]
 $end
 #__end__
 ```
+***
+## Diagrama
+![](diagrama.png)
 
+
+## Esqueleto
+<!--FILTER Solver.java java-->
+```java
+class Client {
+    private String id;
+    private String fone;
+    public Client(String id, String fone);
+    public String toString();
+    String getId();
+    void setId(String id);
+    String getFone();
+    void setFone(String fone);
+}
+class Sala{
+    private List<Client> cadeiras;
+    List<Client> getCadeiras();
+    public Sala(int capacidade);
+    public boolean reservar(String id, String fone, int ind);
+    public void cancelar(String id);
+    public String toString();
+}
+class Solver {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Sala sala = new Sala(0);
+        while(true) {
+            String line = scanner.nextLine();
+            System.out.println("$" + line);
+            String[] ui = line.split(" ");
+            if(ui[0].equals("end")) {
+                break;
+            } else if(ui[0].equals("init")) {
+                sala = new Sala(Integer.parseInt(ui[1]));
+            } else if(ui[0].equals("show")) {
+                System.out.println(sala);
+            } else if(ui[0].equals("reservar")) {
+                sala.reservar(ui[1], ui[2], Integer.parseInt(ui[3]));
+            } else if(ui[0].equals("cancelar")) {
+                sala.cancelar(ui[1]);
+            } else {
+                System.out.println("fail: comando invalido");
+            }
+        }
+    }
+}
+
+class Manual {
+    public static void main(String[] args) {
+        Sala cinema = new Sala(0);
+        System.out.println(cinema);
+        // [ ]
+        cinema = new Sala(5);
+        System.out.println(cinema);
+        // [ - - - - - ]
+        cinema = new Sala(4);
+        System.out.println(cinema);
+        // [ - - - - ]
+        cinema.reservar("davi", "3232", 0);
+        cinema.reservar("joao", "3131", 3);
+        System.out.println(cinema);
+        // [ davi:3232 - - joao:3131 ]
+        cinema.reservar("rute", "3030", 0);
+        // fail: cadeira ja esta ocupada
+        cinema.reservar("davi", "3234", 2);
+        // fail: cliente ja esta no cinema
+        cinema.cancelar("davi");
+        System.out.println(cinema);
+        // [ - - - joao:3131 ]
+        cinema.cancelar("rita");
+        // fail: cliente nao esta no cinema
+        System.out.println(cinema);
+        // [ - - - joao:3131 ]
+    }
+}
+```
+<!--FILTER_END-->
 
 
 
